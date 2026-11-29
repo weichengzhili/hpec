@@ -1,0 +1,155 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "host-debug",
+      "displayName": "Host Debug (Ninja)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "HPEC_BUILD_TESTS": "ON",
+        "HPEC_ENABLE_SANITIZERS": "OFF"
+      }
+    },
+    {
+      "name": "host-asan",
+      "displayName": "Host Debug + ASan/UBSan",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-asan",
+      "cacheVariables": {
+        "HPEC_ENABLE_SANITIZERS": "ON"
+      }
+    },
+    {
+      "name": "host-release",
+      "displayName": "Host Release",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/host-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HPEC_BUILD_TESTS": "ON",
+        "HPEC_STRICT_WARNINGS": "ON"
+      }
+    },
+    {
+      "name": "host-atomic",
+      "displayName": "Host + RMW atomic CAS",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-atomic",
+      "cacheVariables": {
+        "HPEC_RMW_STRATEGY": "atomic"
+      }
+    },
+    {
+      "name": "host-hw",
+      "displayName": "Host + RMW hardware alias",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-hw",
+      "cacheVariables": {
+        "HPEC_RMW_STRATEGY": "hw"
+      }
+    },
+    {
+      "name": "host-critical",
+      "displayName": "Host + RMW critical section only",
+      "inherits": "host-debug",
+      "binaryDir": "${sourceDir}/build/host-critical",
+      "cacheVariables": {
+        "HPEC_RMW_STRATEGY": "critical"
+      }
+    },
+    {
+      "name": "arm-mcu",
+      "displayName": "Cortex-M3 QEMU Firmware",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/arm-mcu",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-arm-none-eabi.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HPEC_BUILD_TESTS": "OFF",
+        "HPEC_BUILD_FIRMWARE": "ON"
+      }
+    },
+    {
+      "name": "aarch64-linux",
+      "displayName": "RK3588 AArch64 Linux (Ubuntu VM)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/aarch64-linux",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-aarch64-linux.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HPEC_BUILD_TESTS": "OFF",
+        "HPEC_BUILD_FIRMWARE": "OFF",
+        "HPEC_BUILD_CROSS_PROBE": "ON"
+      }
+    },
+    {
+      "name": "riscv32",
+      "displayName": "RISC-V RV32 Firmware",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/riscv32",
+      "toolchainFile": "${sourceDir}/cmake/toolchain-riscv32.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "HPEC_BUILD_TESTS": "OFF",
+        "HPEC_BUILD_FIRMWARE": "OFF",
+        "HPEC_BUILD_CROSS_PROBE": "ON"
+      }
+    }
+  ],
+  "buildPresets": [
+    { "name": "host-debug", "configurePreset": "host-debug" },
+    { "name": "host-asan", "configurePreset": "host-asan" },
+    { "name": "host-release", "configurePreset": "host-release" },
+    { "name": "host-atomic", "configurePreset": "host-atomic" },
+    { "name": "host-hw", "configurePreset": "host-hw" },
+    { "name": "host-critical", "configurePreset": "host-critical" },
+    { "name": "aarch64-linux", "configurePreset": "aarch64-linux" },
+    { "name": "arm-mcu", "configurePreset": "arm-mcu" },
+    { "name": "riscv32", "configurePreset": "riscv32" }
+  ],
+  "testPresets": [
+    {
+      "name": "host-debug",
+      "configurePreset": "host-debug",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "host-asan",
+      "configurePreset": "host-asan",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "host-release",
+      "configurePreset": "host-release",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "host-atomic",
+      "configurePreset": "host-atomic",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "host-hw",
+      "configurePreset": "host-hw",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "host-critical",
+      "configurePreset": "host-critical",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "arm-mcu",
+      "configurePreset": "arm-mcu",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "aarch64-linux",
+      "configurePreset": "aarch64-linux",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}

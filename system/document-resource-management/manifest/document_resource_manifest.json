@@ -102,6 +102,34 @@
       "security_level": "internal"
     },
     {
+      "id": "DOC-ARCH-003",
+      "title": "模块链接与实施编排",
+      "priority": "P0",
+      "category": "契约",
+      "status": "baseline",
+      "owner": "architecture-board",
+      "source_of_truth": "模块链接与实施编排.md",
+      "path": "system/document-resource-management/模块链接与实施编排.md",
+      "questions": [
+        "85 个模块的依赖方向、环依赖与破环方式是什么？",
+        "编译链接顺序与实施波次如何编排？"
+      ],
+      "outputs": [
+        "模块链接与实施编排.md",
+        "依赖 DAG",
+        "实施波次表"
+      ],
+      "consumers": [
+        "*"
+      ],
+      "validation": [
+        "dag-check",
+        "dependency-direction-check",
+        "naming-check"
+      ],
+      "security_level": "internal"
+    },
+    {
       "id": "DOC-SYS-000",
       "title": "文档资源治理规则",
       "priority": "P0",

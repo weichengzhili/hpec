@@ -1,2 +1,28 @@
 # IDE
 .idea/
+.vscode/
+
+# 构建产物
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+compile_commands.json
+
+# 编译/链接中间产物
+*.o
+*.obj
+*.exe
+*.elf
+*.bin
+*.hex
+*.map
+*.s
+*.i
+*.d
+
+# 测试与工具输出
+Testing/
+*.log

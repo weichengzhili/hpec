@@ -20,7 +20,7 @@
 
 ## 1. 目录组织
 
-- **按功能领域划分**（不按语言/序号），共 **10 个领域、86 个功能模块**。
+- **按功能领域划分**（不按语言/序号），共 **10 个领域、87 个功能模块**。
 - 每个模块目录内包含两部分：
   - **设计文档**（`.md`）：模块定位、架构、接口、流程、权衡、KPI 等 12 章节。
   - **接口声明 / 资源清单**：C 用 `.h`、C++ 用 `.hpp`、Rust 用 `.rs`、FPGA 用 `.sv`；系统资源管理类模块使用 `.json` 清单作为机器可读接口。
@@ -47,7 +47,7 @@ HPEC/
 | [concurrency](concurrency/README.md) | 6 | 临界区、状态机、RTOS、异步、RTIC |
 | [driver](driver/README.md) | 3 | 寄存器编程、硬件抽象、PAC/HAL |
 | [boot](boot/README.md) | 1 | 链接脚本与启动流程 |
-| [foundation](foundation/README.md) | 15 | 编译期计算、模板、RAII、错误处理、规范、调试、可移植 |
+| [foundation](foundation/README.md) | 16 | 编译期计算、模板、RAII、错误处理、规范、调试、可移植、测试验证 |
 | [platform](platform/README.md) | 13 | SoC 架构、启动、时钟电源、NPU、多媒体、驱动 |
 | [kernel](kernel/README.md) | 15 | 调度、内存、中断、锁、驱动、实时、安全 |
 | [fpga](fpga/README.md) | 12 | RTL、时序、CDC、FIFO、AXI、DSP、验证 |
@@ -104,3 +104,60 @@ HPEC/
 - **语言/基础层**（memory、concurrency、driver、boot、foundation）是基座。
 - **平台/领域层**（platform、fpga、kernel、ai）构建于基座之上。
 - **system** 将各领域模块做系统级整合。
+
+## 6. 构建、测试与运行
+
+项目提供顶层 `CMakeLists.txt` + `CMakePresets.json`，覆盖主机单测、交叉编译与 QEMU 模拟。
+
+### 6.1 预设
+
+| 预设 | 说明 |
+|------|------|
+| `host-debug` | 主机 Debug，L0/L1 单测 |
+| `host-release` | 主机 Release + 严格警告 |
+| `host-asan` | 主机 + ASan/UBSan（不支持时自动降级） |
+| `host-hw` | RMW 策略：C 硬件别名 > B 原子 > A 临界区 |
+| `host-atomic` | RMW 策略：B 原子 > A 临界区 |
+| `host-critical` | RMW 策略：仅 A 临界区 |
+| `arm-mcu` | Cortex-M3 QEMU 固件（L3） |
+| `riscv32` | RISC-V 交叉编译探针 |
+
+### 6.2 常用命令
+
+```bash
+# 环境自检
+powershell -ExecutionPolicy Bypass -File scripts\check-env.ps1
+
+# 主机单测（L0/L1）
+cmake --preset host-debug
+cmake --build --preset host-debug
+ctest --preset host-debug
+
+# 含 QEMU 的一键验证（L0/L1/L3）
+powershell -ExecutionPolicy Bypass -File scripts\run-tests.ps1 -WithQemu
+
+# L2 编译产物检查（无函数调用）
+powershell -ExecutionPolicy Bypass -File scripts\l2-check.ps1
+```
+
+### 6.3 在 IDE 中运行（L3）
+
+ARM 固件不能在主机直接执行，已为每个固件自动生成 `run_*` 目标（内部调用 QEMU）。
+
+1. CMake 工具窗口选择 `arm-mcu` 预设并 Reload。
+2. 运行方式任选：
+   - 右键 CMake 目标 `run_driver_bit_register_firmware_qemu` → Run；
+   - 或 `Run → Edit Configurations → + → CTest`，Target 选 `build/arm-mcu`，运行 `driver_bit_register_firmware_qemu_run`。
+
+目标名由模块路径自动生成，新增固件无需手动添加运行配置。
+
+### 6.4 目录分工
+
+| 位置 | 内容 |
+|------|------|
+| `cmake/` | 工具链文件、警告/Sanitizer 策略、模块测试自动注册 |
+| `verify/platforms/<arch>/` | 跨模块复用的启动代码、链接脚本、semihosting |
+| `<module>/tests/` | 该模块自己的 L0/L1 用例与 L3 固件业务逻辑 |
+| `scripts/` | 环境自检、分层测试、L2 检查 |
+
+完整环境搭建、版本锁定与工具链安装方式见 [编译环境与依赖](编译环境与依赖.md)，分层验证模型见 [测试与验证策略](foundation/test-verify/测试与验证策略.md)，验证基础设施见 [verify/README](verify/README.md)。

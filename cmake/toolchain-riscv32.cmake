@@ -1,0 +1,26 @@
+# RISC-V RV32 裸机交叉编译工具链
+# 用法：cmake -B build/riscv32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-riscv32.cmake
+set(CMAKE_SYSTEM_NAME      Generic)
+set(CMAKE_SYSTEM_PROCESSOR riscv32)
+
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+
+find_program(RISCV32_GCC riscv32-unknown-elf-gcc REQUIRED)
+find_program(RISCV32_OBJCOPY riscv32-unknown-elf-objcopy REQUIRED)
+find_program(RISCV32_SIZE riscv32-unknown-elf-size REQUIRED)
+
+set(CMAKE_C_COMPILER   ${RISCV32_GCC})
+set(CMAKE_ASM_COMPILER ${RISCV32_GCC})
+set(CMAKE_OBJCOPY      ${RISCV32_OBJCOPY})
+set(CMAKE_SIZE         ${RISCV32_SIZE})
+
+set(HPEC_RISCV_ARCH "rv32imac_zicsr" CACHE STRING "RISC-V 目标架构")
+set(HPEC_RISCV_ABI  "ilp32"          CACHE STRING "RISC-V 目标 ABI")
+
+set(CMAKE_C_FLAGS_INIT   "-march=${HPEC_RISCV_ARCH} -mabi=${HPEC_RISCV_ABI} -ffreestanding -fno-common")
+set(CMAKE_ASM_FLAGS_INIT "-march=${HPEC_RISCV_ARCH} -mabi=${HPEC_RISCV_ABI}")
+
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)

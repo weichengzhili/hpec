@@ -19,3 +19,4 @@
 | [C-FFI互操作](rust-ffi/C-FFI互操作.md) | Rust/C ABI、内存所有权 | src/lib.rs |
 | [交叉编译与构建](rust-cross-build/交叉编译与构建.md) | 目标三元组、链接脚本、build.rs | build.rs |
 | [嵌入式Rust规范](rust-guidelines/嵌入式Rust规范.md) | clippy、目录组织、依赖审计 | src/lib.rs |
+| [测试与验证策略](test-verify/测试与验证策略.md) | L0~L4 分层验证、门禁、主机到上板实践 | include/test_harness.h |
