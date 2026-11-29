@@ -20,6 +20,8 @@ compile_commands.json
 *.hex
 *.map
 *.s
+!boot/asm-os/**/*.S
+!boot/asm-os/rk3588/**/*.s
 *.i
 *.d
 

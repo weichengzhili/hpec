@@ -9,6 +9,7 @@ option(HPEC_ENABLE_SANITIZERS  "主机单测启用 ASan+UBSan"         OFF)
 option(HPEC_STRICT_WARNINGS    "启用更严格警告（-Wconversion）"   OFF)
 option(HPEC_WARNINGS_AS_ERRORS "警告当错误（-Werror）"            ON)
 option(HPEC_BUILD_FIRMWARE     "构建目标平台固件（需交叉工具链）"  OFF)
+option(HPEC_BUILD_ASM_OS       "构建纯汇编裸机 OS 模块"            ON)
 option(HPEC_BUILD_CROSS_PROBE  "构建交叉编译探针静态库"           OFF)
 
 # ============================================================
@@ -30,3 +31,9 @@ if(HPEC_BUILD_TESTS OR HPEC_BUILD_FIRMWARE)
 endif()
 
 hpec_bootstrap()
+
+# 纯汇编模块不使用 C 固件自动发现路径，由模块自带 CMakeLists 注册。
+# ARM 固件与 AArch64 交叉工程都会进入该模块，由模块内部按目标架构分流。
+if(HPEC_BUILD_ASM_OS AND (HPEC_BUILD_FIRMWARE OR CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|ARM64"))
+    add_subdirectory(boot/asm-os)
+endif()

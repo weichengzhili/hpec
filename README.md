@@ -20,7 +20,7 @@
 
 ## 1. 目录组织
 
-- **按功能领域划分**（不按语言/序号），共 **10 个领域、87 个功能模块**。
+- **按功能领域划分**（不按语言/序号），共 **10 个领域、88 个功能模块**。
 - 每个模块目录内包含两部分：
   - **设计文档**（`.md`）：模块定位、架构、接口、流程、权衡、KPI 等 12 章节。
   - **接口声明 / 资源清单**：C 用 `.h`、C++ 用 `.hpp`、Rust 用 `.rs`、FPGA 用 `.sv`；系统资源管理类模块使用 `.json` 清单作为机器可读接口。
@@ -46,7 +46,7 @@ HPEC/
 | [memory](memory/README.md) | 6 | 内存模型、屏障、内存池、分配器、所有权、资源调度 |
 | [concurrency](concurrency/README.md) | 6 | 临界区、状态机、RTOS、异步、RTIC |
 | [driver](driver/README.md) | 3 | 寄存器编程、硬件抽象、PAC/HAL |
-| [boot](boot/README.md) | 1 | 链接脚本与启动流程 |
+| [boot](boot/README.md) | 2 | 链接脚本与启动流程、纯汇编裸机 OS |
 | [foundation](foundation/README.md) | 16 | 编译期计算、模板、RAII、错误处理、规范、调试、可移植、测试验证 |
 | [platform](platform/README.md) | 13 | SoC 架构、启动、时钟电源、NPU、多媒体、驱动 |
 | [kernel](kernel/README.md) | 15 | 调度、内存、中断、锁、驱动、实时、安全 |
