@@ -1,10 +1,13 @@
-// hal —— 硬件抽象层设计
-// 对应文档: ../02-cpp/cpp-05-硬件抽象层设计.md
-// 职责: 硬件访问抽象接口（依赖注入、可 Mock 测试、热路径零虚调用）。
+// hal —— 硬件抽象层设计（C++ 兼容层）
+// 对应文档: ../硬件抽象层设计.md
+// 主接口: include/hal.h（C ABI）
+// 职责: C++ 虚拟接口/CRTP 兼容层；新驱动优先使用 C ABI。
 #pragma once
 
 #include <cstdint>
 #include <cstddef>
+
+#include "hal.h"
 
 namespace hal {
 

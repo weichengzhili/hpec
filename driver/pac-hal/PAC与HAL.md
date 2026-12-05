@@ -47,12 +47,25 @@ PAC(寄存器访问，unsafe 边界)
 
 | 接口 | 说明 |
 |------|------|
-| `pac::read_reg/write_reg/modify_reg` | 寄存器访问（unsafe 收口） |
+| `hpec_pac_bus_t` | MMIO 总线：base + read/write/lock 回调注入 |
+| `hpec_pac_reg32_t` | 32 位寄存器描述（offset/reset/name） |
+| `hpec_pac_field_t` | 字段描述（shift/width/access/alias） |
+| `hpec_pac_reg_read/write` | 原始寄存器访问 |
+| `hpec_pac_field_read/write` | 字段级访问，自动处理 RO/WO/W1C/RW |
+| `pac::read_reg/write_reg/modify_reg` | Rust PAC 寄存器访问（unsafe 收口） |
 | `OutputPin/InputPin` | GPIO trait |
 | `SerialRead/SerialWrite` | 串口 trait |
 | `SpiBus` | SPI trait |
 | `I2c` | I2C trait |
 | `DelayNs` | 延时 trait |
+
+### 4.1 C ABI 实现约定
+
+- C 主接口为 `include/pac_hal.h`，实现位于 `include/src/pac_hal.c`。
+- `hpec_pac_bus_t` 支持注入 fake MMIO，主机测试不直接触碰地址。
+- RW 字段执行 RMW 时，lock/unlock 覆盖整个读-改-写区间。
+- 单 bit RW 字段优先写硬件 set/clr alias；W1C/WO 禁止回读。
+- `hpec_pac_field_validate` 校验 `shift + width <= 32`，越界拒绝访问。
 
 ## 5. 关键流程与时序
 驱动通过 trait 调用 HAL → HAL 调用 PAC 读写寄存器 → PAC 执行 MMIO 访问。unsafe 只在 PAC 边界出现。
