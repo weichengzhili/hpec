@@ -28,16 +28,16 @@ public:
     int load(const void *model_data, std::size_t model_size, rknn_context *ctx);
     int unload(rknn_context ctx);
 
-    // 输入输出张量属性
-    int get_input_attr(rknn_context ctx, int index, tensor_attr *attr);
-    int get_output_attr(rknn_context ctx, int index, tensor_attr *attr);
+    // 查询输入/输出张量属性
+    int query_input_attr(rknn_context ctx, int index, tensor_attr *attr);
+    int query_output_attr(rknn_context ctx, int index, tensor_attr *attr);
 
-    // 设置输入/输出（零拷贝 DMA）
-    int set_input(rknn_context ctx, int index, const tensor &t);
-    int set_output(rknn_context ctx, int index, const tensor &t);
+    // 绑定输入/输出（零拷贝 DMA）
+    int bind_input(rknn_context ctx, int index, const tensor &input);
+    int bind_output(rknn_context ctx, int index, const tensor &output);
 
-    // 推理
-    int inference(rknn_context ctx);
+    // 推理（与 pipeline/inference_engine 的 infer 命名统一）
+    int infer(rknn_context ctx);
 
     // 模型完整性校验
     int verify_model(const void *model_data, std::size_t model_size);

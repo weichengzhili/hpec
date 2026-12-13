@@ -17,7 +17,7 @@ static void test_rw_rmw_preserves_neighbors(void)
         .desc        = "RW 4-bit field"
     };
     th_fake_mmio[0] = 0xA5A5A5A5u;
-    reg_write((uintptr_t)th_fake_mmio, &f, 0x3u);
+    hpec_mmio_reg_field_write((uintptr_t)th_fake_mmio, &f, 0x3u);
     TEST_ASSERT_EQ(th_fake_mmio[0], 0xA5A5A535u, "RW RMW 不破坏相邻位");
 }
 
@@ -33,7 +33,7 @@ static void test_w1c_direct_write_no_rmw(void)
         .desc        = "W1C 3-bit flags"
     };
     th_fake_mmio[1] = 0x00000007u;
-    reg_write((uintptr_t)th_fake_mmio, &f, 0x2u);
+    hpec_mmio_reg_field_write((uintptr_t)th_fake_mmio, &f, 0x2u);
     TEST_ASSERT_EQ(th_fake_mmio[1], 0x00000002u, "W1C 直接写，不回写旧值");
 }
 
@@ -49,7 +49,7 @@ static void test_ro_write_ignored(void)
         .desc        = "read only"
     };
     th_fake_mmio[2] = 0xFFFFFFFFu;
-    reg_write((uintptr_t)th_fake_mmio, &f, 0u);
+    hpec_mmio_reg_field_write((uintptr_t)th_fake_mmio, &f, 0u);
     TEST_ASSERT_EQ(th_fake_mmio[2], 0xFFFFFFFFu, "RO 写被忽略");
 }
 
@@ -65,7 +65,7 @@ static void test_field_extract_boundaries(void)
         .desc        = "middle byte"
     };
     th_fake_mmio[3] = 0x0000AB00u;
-    TEST_ASSERT_EQ(reg_read((uintptr_t)th_fake_mmio, &f), 0xABu, "指定字节提取");
+    TEST_ASSERT_EQ(hpec_mmio_reg_field_read((uintptr_t)th_fake_mmio, &f), 0xABu, "指定字节提取");
 }
 
 int main(void)

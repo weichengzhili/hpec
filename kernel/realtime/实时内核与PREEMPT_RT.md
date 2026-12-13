@@ -43,11 +43,28 @@
 | 接口 | 说明 |
 |------|------|
 | `preempt_model_t` | 抢占模型 |
-| `preempt_get_model()/enable_rt()/disable_rt()` | 抢占配置 |
-| `irq_force_threaded()` | 中断线程化 |
-| `rt_isolate_cpu()/unisolate_cpu()` | 核心隔离 |
-| `hrtimer_start()/cancel()` | 高精度时钟 |
-| `latency_measure_start()/stop_ns()` | 延迟测量 |
+| `preempt_get_model()/enable_rt()/disable_rt()` | 切换前必须由平台确认支持，否则 `ENOSYS` |
+| `irq_force_threaded()` | 委托 `irq_set_threaded()`；无线程化 handler 返回 `ENOSYS` |
+| `rt_isolate_cpu()/unisolate_cpu()` | 委托 `scheduler` 的隔离接口 |
+| `hrtimer_start()/cancel()/active()` | 定时器注册表（32 项）；过期时间已过返回 `EINVAL` |
+| `latency_measure_start()/stop_ns()` | 单实例延迟测量，嵌套启动计错误 |
+| `rt_set_latency_budget()/rt_latency_max_ns()/rt_latency_violations()` | 延迟预算与超限统计 |
+
+### 4.1 实现要点
+
+- 抢占模型是显式状态：平台不支持时保持 `PREEMPT_NONE` 并返回 `ENOSYS`，不假装生效。
+- hrtimer 以调用方指针为键登记，取消未激活定时器返回 `ENOENT`，重复取消不静默成功。
+- 延迟测量时钟回退计入 `rt_measure_errors()`，不产生负值或伪造结果。
+
+### 4.2 平台钩子
+
+| 钩子 | 说明 |
+|------|------|
+| `hpec_rt_kernel_supports_rt()` | 内核是否具备 RT 能力 |
+| `hpec_rt_now_ns()` | 单调纳秒时钟 |
+| `hpec_rt_hrtimer_program()/hpec_rt_hrtimer_cancel()` | 高精度定时器落地 |
+| `hpec_rt_latency_violation()` | 超预算上报 |
+| `hpec_rt_fatal()` | 状态机不一致时终止 |
 
 ## 5. 关键流程与时序
 实时任务就绪 → 抢占当前 → 立即运行。中断线程化后中断处理可被更高优先级实时任务抢占，延迟有界。

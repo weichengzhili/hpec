@@ -27,15 +27,15 @@ struct robot_system {
 
     // 实时总线（EtherCAT，见 fpga/ps-pl-soc）
     struct bus {
-        int (*init_master)(void);
-        int (*send_command)(int axis, const void *cmd);
-        int (*recv_feedback)(int axis, void *fb);
-        int (*sync)(void);
+        int (*initialize_master)(void);
+        int (*send_command)(int axis, const void *command);
+        int (*receive_feedback)(int axis, void *feedback);
+        int (*synchronize)(void);
     } bus;
 
     // 编码器/伺服（见 fpga/dsp）
     struct servo {
-        int (*read_encoder)(int axis, double *pos, double *vel);
+        int (*read_encoder)(int axis, double *position, double *velocity);
         int (*write_current)(int axis, double current);
     } servo;
 

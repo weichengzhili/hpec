@@ -52,7 +52,7 @@ static void test_rw_uses_critical_section(void)
 
     reset_counters();
     fake[0] = 0x00000000u;
-    reg_write((uintptr_t)fake, &f, 0x3u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0x3u);
 
     TEST_ASSERT_EQ(lock_count, 1, "RW 进入临界区一次");
     TEST_ASSERT_EQ(unlock_count, 1, "RW 退出临界区一次");
@@ -70,7 +70,7 @@ static void test_w1c_skips_critical_section(void)
 
     reset_counters();
     fake[0] = 0x00000001u;
-    reg_write((uintptr_t)fake, &f, 0x1u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0x1u);
 
     TEST_ASSERT_EQ(lock_count, 0, "W1C 是单次写，不进入临界区");
     TEST_ASSERT_EQ(unlock_count, 0, "W1C 不进入临界区");
@@ -86,7 +86,7 @@ static void test_ro_skips_critical_section(void)
 
     reset_counters();
     fake[0] = 0x00000001u;
-    reg_write((uintptr_t)fake, &f, 0x0u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0x0u);
 
     TEST_ASSERT_EQ(lock_count, 0, "RO 写忽略，不进入临界区");
     TEST_ASSERT_EQ(unlock_count, 0, "RO 不进入临界区");
@@ -108,7 +108,7 @@ static void test_no_lost_update_under_critical_section(void)
     interrupt_pending = 1;
     interrupt_or_mask = 0x00000001u;
 
-    reg_write((uintptr_t)fake, &f, 0x1u);   /* 只改 bit[7:4] */
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0x1u);   /* 只改 bit[7:4] */
 
     TEST_ASSERT_EQ(fake[0], 0x0000001Fu, "中断修改未丢失");
     TEST_ASSERT_EQ(lock_count, 1, "临界区一次");
@@ -129,11 +129,11 @@ static void test_hw_alias_register(void)
     fake[1] = 0u;
     fake[2] = 0u;
 
-    reg_write((uintptr_t)fake, &f, 1u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 1u);
     TEST_ASSERT_EQ(fake[1], 0x8u, "硬件置位别名写入 BIT(3)");
     TEST_ASSERT_EQ(fake[0], 0u, "原寄存器未被读写");
 
-    reg_write((uintptr_t)fake, &f, 0u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0u);
     TEST_ASSERT_EQ(fake[2], 0x8u, "硬件清零别名写入 BIT(3)");
     TEST_ASSERT_EQ(fake[0], 0u, "原寄存器仍未被读写");
 }
@@ -148,7 +148,7 @@ static void test_atomic_rmw_basic(void)
     };
 
     fake[0] = 0xA5A5A5A5u;
-    reg_write((uintptr_t)fake, &f, 0x3u);
+    hpec_mmio_reg_field_write((uintptr_t)fake, &f, 0x3u);
     TEST_ASSERT_EQ(fake[0], 0xA5A5A535u, "原子 CAS RMW 保留相邻位");
 }
 #endif

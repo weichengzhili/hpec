@@ -13,7 +13,7 @@
 typedef int32_t fsm_state_t;
 typedef int32_t fsm_event_t;
 
-typedef fsm_state_t (*fsm_action_t)(void *ctx, fsm_event_t ev);
+typedef fsm_state_t (*fsm_action_t)(void *ctx, fsm_event_t event);
 
 typedef struct {
     fsm_state_t  from;
@@ -33,13 +33,13 @@ typedef struct {
 
 void fsm_init(fsm_t *fsm, const fsm_transition_t *table, size_t table_size,
               void *ctx, fsm_state_t initial);
-fsm_state_t fsm_dispatch(fsm_t *fsm, fsm_event_t ev);
+fsm_state_t fsm_dispatch(fsm_t *fsm, fsm_event_t event);
 fsm_state_t fsm_current(const fsm_t *fsm);
-bool fsm_can_transition(const fsm_t *fsm, fsm_event_t ev);
+bool fsm_can_transition(const fsm_t *fsm, fsm_event_t event);
 
 typedef struct fsm_event_queue fsm_event_queue_t;
 fsm_event_queue_t *fsm_event_queue_create(size_t capacity);
-void fsm_event_queue_push(fsm_event_queue_t *q, fsm_event_t ev);
-bool fsm_event_queue_pop(fsm_event_queue_t *q, fsm_event_t *ev);
+void fsm_event_queue_push(fsm_event_queue_t *event_queue, fsm_event_t event);
+bool fsm_event_queue_pop(fsm_event_queue_t *event_queue, fsm_event_t *event);
 
 #endif /* FSM_H */

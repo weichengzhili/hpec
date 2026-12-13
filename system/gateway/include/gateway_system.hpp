@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <cstddef>
 
-namespace gw {
+namespace gateway {
 
 // ---- 工业协议类型 ----
 enum class protocol {
@@ -23,27 +23,28 @@ struct gateway_system {
     // 现场采集（串口/网口/CAN，见 platform/io + driver/hal）
     struct field_io {
         int (*open)(int port);
-        int (*read)(int port, void *buf, std::size_t *len);
-        int (*write)(int port, const void *buf, std::size_t len);
+        int (*read)(int port, void *buffer, std::size_t *length);
+        int (*write)(int port, const void *buffer, std::size_t length);
     } field_io;
 
     // 协议处理（见 concurrency/fsm）
     struct protocol_stack {
-        int (*init)(protocol proto);
-        int (*parse)(const void *frame, std::size_t len, void *payload);
-        int (*encode)(const void *payload, void *frame, std::size_t *len);
+        int (*initialize)(protocol proto);
+        int (*parse)(const void *frame, std::size_t length, void *payload);
+        int (*encode)(const void *payload, void *frame, std::size_t *length);
     } proto;
 
     // 边缘计算（过滤/聚合，见 ai 或规则引擎）
     struct edge_compute {
-        int (*filter)(const void *data, std::size_t len, void *out, std::size_t *out_len);
-        int (*aggregate)(const void *data, std::size_t len, void *out);
+        int (*filter)(const void *payload, std::size_t length, void *output,
+                      std::size_t *output_length);
+        int (*aggregate)(const void *payload, std::size_t length, void *output);
     } compute;
 
     // 上云（MQTT/OPC-UA，见 kernel/net-device）
     struct cloud {
         int (*connect)(const char *endpoint);
-        int (*publish)(const char *topic, const void *data, std::size_t len);
+        int (*publish)(const char *topic, const void *payload, std::size_t length);
         int (*subscribe)(const char *topic);
     } cloud;
 
@@ -58,4 +59,4 @@ int gateway_init(gateway_system *sys);
 int gateway_start(gateway_system *sys);
 int gateway_stop(gateway_system *sys);
 
-} // namespace gw
+} // namespace gateway

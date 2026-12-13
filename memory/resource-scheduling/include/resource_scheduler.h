@@ -9,18 +9,21 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "hpec_status.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-#define MEM_RS_OK                 0
-#define MEM_RS_ERR_INVAL         -1
-#define MEM_RS_ERR_NOT_FOUND     -2
-#define MEM_RS_ERR_QUOTA         -3
-#define MEM_RS_ERR_CAPACITY      -4
-#define MEM_RS_ERR_RECLAIM       -5
-#define MEM_RS_ERR_TOKEN         -6
-#define MEM_RS_ERR_BUSY          -7
+/* ---- 错误码：统一别名到 hpec_status_t（保持旧符号名） ---- */
+#define MEM_RS_OK                 HPEC_OK
+#define MEM_RS_ERR_INVAL          HPEC_EINVAL
+#define MEM_RS_ERR_NOT_FOUND      HPEC_ENOENT
+#define MEM_RS_ERR_QUOTA          HPEC_EQUOTA
+#define MEM_RS_ERR_CAPACITY       HPEC_ECAPACITY
+#define MEM_RS_ERR_RECLAIM        HPEC_ERECLAIM
+#define MEM_RS_ERR_TOKEN          HPEC_ETOKEN
+#define MEM_RS_ERR_BUSY           HPEC_EBUSY
 
 #define MEM_RS_TOKEN_MAGIC       0x4D525354U /* "MRST" */
 

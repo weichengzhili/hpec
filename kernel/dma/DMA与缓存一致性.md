@@ -40,12 +40,29 @@
 
 | 接口 | 说明 |
 |------|------|
+| `dma_init()/hpec_dma_ops_install()` | 初始化与操作集注入 |
 | `dma_dir_t` | 方向 |
 | `dma_alloc_coherent/free_coherent()` | 一致性映射 |
 | `dma_map_single/unmap_single()` | 流式映射 |
 | `dma_sync_for_cpu/device()` | cache 同步 |
-| `dma_sg_t` + `dma_map_sg/unmap_sg()` | scatter-gather |
-| `iommu_attach/detach/map/unmap()` | IOMMU |
+| `dma_sg_t` + `dma_map_sg()` | scatter-gather；返回 `hpec_dma_status_t`，映射条目数经 `*mapped` 输出 |
+| `dma_unmap_sg()` | 取消 scatter-gather 映射 |
+| `iommu_attach/detach/map/unmap()` | IOMMU，统一错误码；未安装 ops 返回 `ENOSYS` |
+
+状态码统一别名到 `foundation/status/include/hpec_status.h`（`hpec_status_t`），所有模块共享同一错误码语义。
+
+### 4.1 实现与平台钩子
+
+- 所有 DMA 操作经 `hpec_dma_ops_t` 分派，默认 ops 复用 `kernel/mm` 并做恒等映射。
+- 生产平台必须注入真实 ops，并提供 cache 一致性钩子：
+
+```text
+hpec_dma_cache_clean_range
+hpec_dma_cache_invalidate_range
+hpec_dma_cache_flush_range
+```
+
+- IOMMU 未安装时相关接口返回错误，不允许设备越权访问内存。
 
 ## 5. 关键流程与时序
 分配缓冲 → 映射（cache 清理/无效化）→ 设备传输 → 同步 → CPU 访问。

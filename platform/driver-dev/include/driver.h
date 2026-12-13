@@ -15,7 +15,8 @@ typedef struct {
     int (*remove)(void *dev);
 } platform_driver_ops_t;
 
-/* ---- 字符设备操作（file_operations） ---- */
+/* ---- 字符设备操作（file_operations） ----
+ * 规范名带 rk3588_ 前缀；file_operations_t 保留为兼容别名。 */
 typedef struct {
     int  (*open)(void *inode, void *file);
     int  (*release)(void *inode, void *file);
@@ -24,12 +25,16 @@ typedef struct {
     int  (*ioctl)(void *file, uint32_t cmd, uintptr_t arg);
     int  (*mmap)(void *file, void *vma);
     unsigned int (*poll)(void *file, void *wait);
-} file_operations_t;
+} rk3588_file_operations_t;
+
+#define file_operations_t rk3588_file_operations_t
 
 /* ---- 驱动注册 ---- */
 int driver_register_platform(const char *compatible, const platform_driver_ops_t *ops);
-int driver_register_char(const char *name, const file_operations_t *fops, uint32_t *major);
-void driver_unregister(const char *name);
+int driver_register_char(const char *name,
+                         const rk3588_file_operations_t *fops, uint32_t *major);
+/* 与 kernel/device-model 的 driver_unregister(device_driver_t*) 区分，避免签名冲突。 */
+void rk3588_driver_unregister(const char *name);
 
 /* ---- 设备资源获取（与 soc-arch/gic/cru 联动） ---- */
 int driver_get_irq(void *dev, uint32_t index, uint32_t *irq);

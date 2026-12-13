@@ -42,12 +42,11 @@ public:
     int start();
     int stop();
 
-    // 处理一帧（阻塞）
-    int process_frame(const void *frame, int frame_fd, vision_result *result);
-
-    // 处理一帧（异步）
-    int process_frame_async(const void *frame, int frame_fd);
-    int get_result(vision_result *result, std::uint32_t timeout_ms);
+    // 投递一帧（阻塞/异步）；submit 是流水线领域标准动作
+    int submit_frame(const void *frame, int frame_fd, vision_result *result);
+    int submit_frame_async(const void *frame, int frame_fd);
+    // 等待异步结果（带超时）
+    int wait_result(vision_result *result, std::uint32_t timeout_ms);
 
     ~vision_pipeline();
 };

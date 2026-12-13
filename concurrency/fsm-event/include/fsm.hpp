@@ -28,10 +28,10 @@ public:
         action_t<State, Event> action;
     };
 
-    void init(State initial, std::array<transition, NTrans> table);
-    State dispatch(Event ev);          // 非法转换显式上报
+    void initialize(State initial, std::array<transition, NTrans> table);
+    State dispatch(Event event);       // 非法转换显式上报
     State current() const { return current_; }
-    bool can(Event ev) const;
+    bool can_transition(Event event) const;
 
     // 进入/退出钩子
     std::function<void(State)> on_entry;

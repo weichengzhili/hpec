@@ -8,23 +8,41 @@
 
 #include <stdint.h>
 
-typedef uint8_t  u8_t;
-typedef int8_t   s8_t;
-typedef uint16_t u16_t;
-typedef int16_t  s16_t;
-typedef uint32_t u32_t;
-typedef int32_t  s32_t;
-typedef uint64_t u64_t;
-typedef int64_t  s64_t;
-typedef uintptr_t addr_t;
+#include "hpec_status.h"
 
-typedef enum {
-    SAFETY_OK        = 0,
-    SAFETY_ERR_PARAM = -1,
-    SAFETY_ERR_STATE = -2,
-    SAFETY_ERR_FAULT = -3,
-    SAFETY_ERR_FATAL = -4,
-} safety_ret_t;
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* 规范名带 hpec_ 前缀；旧短名保留为兼容别名，避免与外部 RTOS 的 u8_t 族冲突。 */
+typedef uint8_t  hpec_u8_t;
+typedef int8_t   hpec_s8_t;
+typedef uint16_t hpec_u16_t;
+typedef int16_t  hpec_s16_t;
+typedef uint32_t hpec_u32_t;
+typedef int32_t  hpec_s32_t;
+typedef uint64_t hpec_u64_t;
+typedef int64_t  hpec_s64_t;
+typedef uintptr_t hpec_addr_t;
+
+#define u8_t   hpec_u8_t
+#define s8_t   hpec_s8_t
+#define u16_t  hpec_u16_t
+#define s16_t  hpec_s16_t
+#define u32_t  hpec_u32_t
+#define s32_t  hpec_s32_t
+#define u64_t  hpec_u64_t
+#define s64_t  hpec_s64_t
+#define addr_t hpec_addr_t
+
+/* ---- 错误码：统一别名到 hpec_status_t ---- */
+typedef hpec_status_t safety_status_t;
+#define safety_ret_t safety_status_t
+#define SAFETY_OK        HPEC_OK
+#define SAFETY_ERR_PARAM HPEC_EINVAL
+#define SAFETY_ERR_STATE HPEC_ESTATE
+#define SAFETY_ERR_FAULT HPEC_EFAULT
+#define SAFETY_ERR_FATAL HPEC_EFATAL
 
 #ifdef SAFETY_ASSERT_ENABLE
 #define SAFETY_ASSERT(cond) ((void)((cond) ? 0 : safety_assert_fail(#cond)))
@@ -35,5 +53,9 @@ typedef enum {
 void safety_assert_fail(const char *cond);
 void safety_watchdog_kick(void);
 void safety_monitor_report(safety_ret_t status);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif /* MISRA_SAFETY_H */

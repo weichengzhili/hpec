@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <cstddef>
 
+#include "hpec_status.h"
+
 // ---- 固定宽度类型别名（强制显式类型，见 AUTOSAR/MISRA 风格） ----
 namespace cppstd {
 
@@ -19,20 +21,21 @@ using u64 = std::uint64_t;
 using s64 = std::int64_t;
 using usize = std::size_t;
 
-// ---- 常用枚举约定 ----
-enum class status : s32 {
-    ok = 0,
-    error = -1,
-    busy = -2,
-    timeout = -3,
-    invalid = -4,
-};
+// ---- 状态码：统一到项目 hpec_status_t，不再定义独立枚举 ----
+using status = hpec_status_t;
+constexpr status status_ok = HPEC_OK;
+constexpr status status_busy = HPEC_EBUSY;
+constexpr status status_timeout = HPEC_ETIMEDOUT;
+constexpr status status_invalid = HPEC_EINVAL;
 
-// ---- 编译期特性控制（无异常/无 RTTI 环境标记） ----
+// hpec_status_t 是枚举，success 判定统一为与 HPEC_OK 相等。
+constexpr bool status_is_ok(status s) noexcept { return s == HPEC_OK; }
+
+// ---- 编译期特性控制（无异常/无 RTTI 环境标记，避免宏全局污染） ----
 #if defined(__cpp_exceptions) || defined(__EXCEPTIONS)
-#define CPPSTD_HAS_EXCEPTIONS 1
+inline constexpr bool has_exceptions = true;
 #else
-#define CPPSTD_HAS_EXCEPTIONS 0
+inline constexpr bool has_exceptions = false;
 #endif
 
 } // namespace cppstd

@@ -35,7 +35,9 @@ typedef enum {
 } gpio_irq_trigger_t;
 
 /* ---- Pinctrl ---- */
-int pinctrl_set_func(uint32_t pin, pin_func_t func);
+/* mux = 引脚功能复用选择；旧名 set_func 保留兼容别名。 */
+int pinctrl_set_mux(uint32_t pin, pin_func_t mux);
+#define pinctrl_set_func(pin, func) pinctrl_set_mux((pin), (func))
 int pinctrl_set_state(const char *state);   /* default/sleep */
 
 /* ---- GPIO 控制 ---- */

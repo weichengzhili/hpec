@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(hpec LANGUAGES C)
+project(hpec LANGUAGES C CXX)
 
 # ============================================================
 # 构建选项
@@ -18,6 +18,15 @@ option(HPEC_BUILD_CROSS_PROBE  "构建交叉编译探针静态库"           OFF
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
+
+# C++ 层（header-only 声明/模板）：inline constexpr 等特性需要 C++17。
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# 生成 compile_commands.json：clangd/IDE 需要它解析跨目录 include，
+# 否则所有 kernel/*/include/src/*.c 会显示"找不到头文件/未声明标识符"。
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # ============================================================
 # 项目级构建引导

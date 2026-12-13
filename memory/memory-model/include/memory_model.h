@@ -30,8 +30,9 @@ extern uint32_t __stack_top__;
 #define MM_LITTLE_ENDIAN 1u
 #define MM_BIG_ENDIAN    0u
 
-/* 启动自检：.bss 是否清零、.data 是否拷贝完整 */
-void mm_startup_check(void);
+/* 启动自检：.bss 是否清零、.data 是否拷贝完整；旧名保留兼容别名。 */
+void mm_verify_link_initialization(void);
+#define mm_startup_check mm_verify_link_initialization
 
 /* 栈水位检测（防栈溢出） */
 void mm_stack_watermark_init(void *stack_low, size_t stack_size);

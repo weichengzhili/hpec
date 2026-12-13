@@ -18,20 +18,24 @@ struct reg_field {
     constexpr std::uint32_t mask() const {
         return ((1u << width) - 1u) << offset;
     }
-    constexpr std::uint32_t get(std::uint32_t reg) const {
-        return (reg >> offset) & ((1u << width) - 1u);
+    constexpr std::uint32_t extract(std::uint32_t reg_value) const {
+        return (reg_value >> offset) & ((1u << width) - 1u);
     }
-    constexpr std::uint32_t set(std::uint32_t reg, std::uint32_t val) const {
-        return (reg & ~mask()) | ((val << offset) & mask());
+    constexpr std::uint32_t insert(std::uint32_t reg_value, std::uint32_t field_value) const {
+        return (reg_value & ~mask()) | ((field_value << offset) & mask());
     }
 };
 
 // ---- 编译期纯函数 ----
-constexpr std::uint64_t factorial(std::uint64_t n);
-constexpr std::uint32_t lut_generate(std::size_t idx);
+constexpr std::uint64_t factorial(std::uint64_t value);
+constexpr std::uint32_t generate_lut(std::size_t index);
 
 // ---- if constexpr 分支裁剪 ----
+// is_power_of_two = 完整谓词名；旧名 is_pow2 保留兼容别名。
 template <typename T>
-constexpr bool is_pow2(T v) { return v && !(v & (v - 1)); }
+constexpr bool is_power_of_two(T value) { return value && !(value & (value - 1)); }
+
+template <typename T>
+constexpr bool is_pow2(T value) { return is_power_of_two(value); }
 
 } // namespace cppu

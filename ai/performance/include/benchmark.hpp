@@ -30,9 +30,9 @@ struct benchmark_config {
 // ---- 基准测试接口 ----
 class benchmark {
 public:
-    // 跑基准
-    int run(const void *model, std::size_t size, const benchmark_config &cfg,
-            benchmark_result *result);
+    // 执行测量（benchmark 领域术语为 measure）
+    int measure(const void *model, std::size_t size, const benchmark_config &cfg,
+                benchmark_result *result);
 
     // 精度评测
     int evaluate_accuracy(const void *model, std::size_t size,

@@ -13,9 +13,11 @@ include(modules)
 #   critical→ 仅 A
 set(HPEC_RMW_STRATEGY "auto" CACHE STRING "RMW 策略: auto|hw|atomic|critical")
 
-# 收集全项目所有含头文件的目录
+# 收集全项目所有含头文件的目录（C 头与 C++ 头都要，供 clangd 正确解析 .hpp）
 function(hpec_collect_includes)
     file(GLOB_RECURSE _headers "${CMAKE_CURRENT_SOURCE_DIR}/*.h")
+    file(GLOB_RECURSE _cxx_headers "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp")
+    list(APPEND _headers ${_cxx_headers})
     list(FILTER _headers EXCLUDE REGEX "/build/")
     # 平台专用头（如 semihosting）只由固件目标显式引入，不进全局 include
     list(FILTER _headers EXCLUDE REGEX "/verify/")
@@ -96,6 +98,52 @@ function(hpec_discover_cross_probe)
     add_library(hpec_cross_probe STATIC ${_sources})
     target_include_directories(hpec_cross_probe PRIVATE ${HPEC_INCLUDE_DIRS})
     target_compile_options(hpec_cross_probe PRIVATE -Wall -Wextra -ffreestanding)
+endfunction()
+
+# 主机集成编译探针：以主机编译器把所有模块实现编成一个库。
+# 目的不是链接运行，而是让 compile_commands.json 覆盖每个 include/src/*.c，
+# 使 clangd/IDE 对全部实现文件提供正确的 include 路径与符号解析。
+function(hpec_discover_compile_db)
+    hpec_glob_by_dir(_impl_files "src" "^.*\\.c$")
+
+    set(_sources "")
+    foreach(_f IN LISTS _impl_files)
+        get_filename_component(_dir "${_f}" DIRECTORY)
+        get_filename_component(_parent "${_dir}" DIRECTORY)
+        get_filename_component(_parent_name "${_parent}" NAME)
+        if(_parent_name STREQUAL "include")
+            list(APPEND _sources "${_f}")
+        endif()
+    endforeach()
+
+    if(NOT _sources)
+        return()
+    endif()
+
+    add_library(hpec_compile_db_probe STATIC ${_sources})
+    target_include_directories(hpec_compile_db_probe PRIVATE ${HPEC_INCLUDE_DIRS})
+    target_compile_options(hpec_compile_db_probe PRIVATE -Wall -Wextra -Wpedantic)
+
+    # C++ 头文件探针：生成一个 include 全部 .hpp 的 .cpp，加入 CXX 目标，
+    # 使 compile_commands.json 含 C++ 编译命令，clangd 才能以 C++ 模式解析 .hpp
+    # （否则 namespace/enum class 等 C++ 语法会误报红）。
+    file(GLOB_RECURSE _cxx_headers "${CMAKE_CURRENT_SOURCE_DIR}/*.hpp")
+    list(FILTER _cxx_headers EXCLUDE REGEX "/build/")
+    if(_cxx_headers)
+        set(_probe_dir "${CMAKE_CURRENT_BINARY_DIR}/generated")
+        file(MAKE_DIRECTORY ${_probe_dir})
+        set(_probe_src "${_probe_dir}/hpec_cxx_header_probe.cpp")
+        set(_includes "")
+        foreach(_hpp IN LISTS _cxx_headers)
+            # 纯文件名：各 .hpp 所在 include 目录已全部在 HPEC_INCLUDE_DIRS 中（编译器 -I）
+            get_filename_component(_basename "${_hpp}" NAME)
+            string(APPEND _includes "#include \"${_basename}\"\n")
+        endforeach()
+        file(WRITE ${_probe_src} "// 自动生成：仅供 compile_commands.json 覆盖 C++ 头文件\n${_includes}")
+        add_library(hpec_cxx_header_probe OBJECT ${_probe_src})
+        target_include_directories(hpec_cxx_header_probe PRIVATE ${HPEC_INCLUDE_DIRS})
+        target_compile_features(hpec_cxx_header_probe PRIVATE cxx_std_17)
+    endif()
 endfunction()
 
 # 自动发现并注册目标平台固件
@@ -184,6 +232,10 @@ function(hpec_bootstrap)
 
     if(HPEC_BUILD_CROSS_PROBE)
         hpec_discover_cross_probe()
+    endif()
+
+    if(NOT CMAKE_CROSSCOMPILING)
+        hpec_discover_compile_db()
     endif()
 
     if(HPEC_BUILD_FIRMWARE)

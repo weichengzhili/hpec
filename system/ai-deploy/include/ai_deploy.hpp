@@ -26,7 +26,7 @@ struct ai_deploy_system {
     // 视觉流水线（见 ai/vision-pipeline）
     struct vision {
         int (*start)(int streams);
-        int (*process)(int stream, const void *frame, void *result);
+        int (*submit)(int stream, const void *frame, void *result);
         int (*stop)(void);
     } vision;
 

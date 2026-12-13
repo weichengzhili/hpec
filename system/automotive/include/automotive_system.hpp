@@ -5,7 +5,7 @@
 
 #include <cstdint>
 
-namespace auto_sys {
+namespace automotive {
 
 // ---- 功能安全等级 ----
 enum class asil { qm = 0, a, b, c, d };
@@ -33,8 +33,8 @@ struct automotive_system {
 
     // 显示（GPU 多路，见 platform/gpu）
     struct display {
-        int (*show_cluster)(const void *surface);
-        int (*show_ivt)(const void *surface);
+        int (*render_cluster)(const void *surface);
+        int (*render_ivt)(const void *surface);
     } display;
 
     // OTA（A/B 升级，见 platform/uboot）
@@ -56,4 +56,4 @@ int automotive_init(automotive_system *sys);
 int automotive_start(automotive_system *sys);
 int automotive_stop(automotive_system *sys);
 
-} // namespace auto_sys
+} // namespace automotive

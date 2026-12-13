@@ -12,12 +12,14 @@ namespace cppu {
 template <typename Handle, Handle Invalid, void (*Release)(Handle)>
 class scoped_handle {
 public:
-    scoped_handle() noexcept : h_(Invalid) {}
-    explicit scoped_handle(Handle h) noexcept : h_(h) {}
+    scoped_handle() noexcept : handle_(Invalid) {}
+    explicit scoped_handle(Handle handle) noexcept : handle_(handle) {}
 
-    scoped_handle(scoped_handle &&o) noexcept : h_(o.h_) { o.h_ = Invalid; }
-    scoped_handle &operator=(scoped_handle &&o) noexcept {
-        if (this != &o) { reset(); h_ = o.h_; o.h_ = Invalid; }
+    scoped_handle(scoped_handle &&other) noexcept : handle_(other.handle_) {
+        other.handle_ = Invalid;
+    }
+    scoped_handle &operator=(scoped_handle &&other) noexcept {
+        if (this != &other) { reset(); handle_ = other.handle_; other.handle_ = Invalid; }
         return *this;
     }
     scoped_handle(const scoped_handle &) = delete;
@@ -26,41 +28,59 @@ public:
     ~scoped_handle() { reset(); }
 
     void reset() noexcept {
-        if (h_ != Invalid) { Release(h_); h_ = Invalid; }
+        if (handle_ != Invalid) { Release(handle_); handle_ = Invalid; }
     }
-    Handle release() noexcept { Handle h = h_; h_ = Invalid; return h; }
-    Handle get() const noexcept { return h_; }
-    explicit operator bool() const noexcept { return h_ != Invalid; }
+    Handle release() noexcept {
+        Handle released = handle_;
+        handle_ = Invalid;
+        return released;
+    }
+    Handle get() const noexcept { return handle_; }
+    explicit operator bool() const noexcept { return handle_ != Invalid; }
 
 private:
-    Handle h_;
+    Handle handle_;
 };
 
 // ---- 锁守卫（作用域自动解锁） ----
 template <typename Lockable>
 class lock_guard {
 public:
-    explicit lock_guard(Lockable &l) : l_(l) { l_.lock(); }
-    ~lock_guard() { l_.unlock(); }
+    explicit lock_guard(Lockable &lockable) : lockable_(lockable) { lockable_.lock(); }
+    ~lock_guard() { lockable_.unlock(); }
     lock_guard(const lock_guard &) = delete;
     lock_guard &operator=(const lock_guard &) = delete;
 private:
-    Lockable &l_;
+    Lockable &lockable_;
 };
 
 // ---- 作用域退出动作（defer 语义） ----
 template <typename Fn>
 class scope_exit {
 public:
-    explicit scope_exit(Fn f) : fn_(std::move(f)) {}
-    ~scope_exit() { fn_(); }
-    scope_exit(const scope_exit &) = delete;
+    explicit scope_exit(Fn action) : action_(std::move(action)), active_(true) {}
+    scope_exit(scope_exit &&other) noexcept
+        : action_(std::move(other.action_)), active_(other.active_)
+    {
+        other.active_ = false;
+    }
     scope_exit &operator=(const scope_exit &) = delete;
+    scope_exit(const scope_exit &) = delete;
+    ~scope_exit() noexcept { if (active_) { action_(); } }
+
+    void cancel() noexcept { active_ = false; }
+    bool active() const noexcept { return active_; }
+
 private:
-    Fn fn_;
+    Fn action_;
+    bool active_;
 };
 
+// defer = RAII 作用域退出的惯用工厂名；保留 make_scope_exit 兼容别名。
 template <typename Fn>
-scope_exit<Fn> make_scope_exit(Fn f) { return scope_exit<Fn>(std::move(f)); }
+scope_exit<Fn> defer(Fn action) { return scope_exit<Fn>(std::move(action)); }
+
+template <typename Fn>
+scope_exit<Fn> make_scope_exit(Fn action) { return defer(std::move(action)); }
 
 } // namespace cppu

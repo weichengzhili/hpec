@@ -41,13 +41,45 @@ private:
     std::size_t high_water_ = 0;
 };
 
+// 移动即转移池所有权；源置空，避免两个对象管理同一块内存。
+inline fixed_pool::fixed_pool(fixed_pool &&other) noexcept
+    : memory_(other.memory_), block_size_(other.block_size_),
+      block_count_(other.block_count_), free_list_(other.free_list_),
+      used_(other.used_), high_water_(other.high_water_)
+{
+    other.memory_ = nullptr;
+    other.block_size_ = 0;
+    other.block_count_ = 0;
+    other.free_list_ = nullptr;
+    other.used_ = 0;
+    other.high_water_ = 0;
+}
+inline fixed_pool &fixed_pool::operator=(fixed_pool &&other) noexcept
+{
+    if (this != &other) {
+        memory_ = other.memory_;
+        block_size_ = other.block_size_;
+        block_count_ = other.block_count_;
+        free_list_ = other.free_list_;
+        used_ = other.used_;
+        high_water_ = other.high_water_;
+        other.memory_ = nullptr;
+        other.block_size_ = 0;
+        other.block_count_ = 0;
+        other.free_list_ = nullptr;
+        other.used_ = 0;
+        other.high_water_ = 0;
+    }
+    return *this;
+}
+
 // ---- 满足 std::allocator 概念的定制分配器 ----
 template <typename T>
 class pool_allocator {
 public:
     using value_type = T;
 
-    pool_allocator(fixed_pool &pool) noexcept : pool_(&pool) {}
+    explicit pool_allocator(fixed_pool &pool) noexcept : pool_(&pool) {}
     template <typename U>
     pool_allocator(const pool_allocator<U> &o) noexcept : pool_(o.pool()) {}
 

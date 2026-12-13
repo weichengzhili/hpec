@@ -19,7 +19,8 @@ typedef struct {
 } mem_pool_t;
 
 /* ---- 生命周期 ---- */
-void mem_pool_init(mem_pool_t *pool, void *memory, size_t block_size, uint32_t block_count);
+void mem_pool_initialize(mem_pool_t *pool, void *arena_base, size_t block_size, uint32_t block_count);
+#define mem_pool_init mem_pool_initialize
 
 /* ---- 分配/释放（O(1)） ---- */
 void *mem_pool_alloc(mem_pool_t *pool);

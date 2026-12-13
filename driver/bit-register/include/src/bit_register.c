@@ -44,35 +44,61 @@ HPEC_WEAK void hpec_reg_unlock(void)
 #endif
 }
 
-uint32_t reg_field_get(uint32_t reg, const reg_field_desc *field)
+/* 字段描述合法性：空指针、越界位宽/偏移一律拒绝，杜绝移位 UB。 */
+static bool reg_field_desc_is_valid(const reg_field_desc *field)
 {
-    return REG_FIELD_GET(reg, field->field_off, field->field_width);
+    return field != NULL && field->field_width > 0u &&
+           field->field_width <= HPEC_BIT_WIDTH &&
+           field->field_off < HPEC_BIT_WIDTH &&
+           (uint32_t)field->field_off + field->field_width <= HPEC_BIT_WIDTH;
 }
 
-uint32_t reg_field_set(uint32_t reg, const reg_field_desc *field, uint32_t value)
+uint32_t hpec_reg_field_extract(uint32_t reg, const reg_field_desc *field)
 {
-    return REG_FIELD_SET(reg, field->field_off, field->field_width, value);
+    if (!reg_field_desc_is_valid(field)) {
+        return 0u;
+    }
+    return hpec_reg_field_get(reg, field->field_off, field->field_width);
 }
 
-uint32_t reg_read(uintptr_t base, const reg_field_desc *field)
+uint32_t hpec_reg_field_insert(uint32_t reg, const reg_field_desc *field, uint32_t value)
 {
+    if (!reg_field_desc_is_valid(field)) {
+        return reg;
+    }
+    return hpec_reg_field_set(reg, field->field_off, field->field_width,
+                              value);
+}
+
+uint32_t hpec_mmio_reg_field_read(uintptr_t base, const reg_field_desc *field)
+{
+    volatile uint32_t *addr;
+
+    if (!reg_field_desc_is_valid(field)) {
+        return 0u;
+    }
     /* MMIO: uintptr_t -> 指针，硬件寄存器映射必需 */
-    volatile uint32_t *addr = (volatile uint32_t *)(base + field->offset);
-
-    return reg_field_get(*addr, field);
+    addr = (volatile uint32_t *)(base + field->offset);
+    return hpec_reg_field_extract(*addr, field);
 }
 
-void reg_write(uintptr_t base, const reg_field_desc *field, uint32_t value)
+void hpec_mmio_reg_field_write(uintptr_t base, const reg_field_desc *field, uint32_t value)
 {
+    volatile uint32_t *addr;
+
+    if (!reg_field_desc_is_valid(field)) {
+        return;
+    }
     /* MMIO: uintptr_t -> 指针，硬件寄存器映射必需 */
-    volatile uint32_t *addr = (volatile uint32_t *)(base + field->offset);
+    addr = (volatile uint32_t *)(base + field->offset);
 
     if (field->access == REG_ACCESS_RO) {
         return;
     }
     if (field->access == REG_ACCESS_WO || field->access == REG_ACCESS_W1C) {
         /* W1C/WO 不做 RMW：避免把其他位的当前值回写造成误清 */
-        *addr = (value & BIT_MASK(field->field_width)) << field->field_off;
+        *addr = hpec_reg_field_set(0u, field->field_off, field->field_width,
+                                   value);
         return;
     }
 #if HPEC_RMW_STRATEGY >= HPEC_RMW_HW
@@ -105,7 +131,7 @@ void reg_write(uintptr_t base, const reg_field_desc *field, uint32_t value)
 #endif
 
         for (;;) {
-            desired = reg_field_set(old, field, value);
+            desired = hpec_reg_field_insert(old, field, value);
             if (__atomic_compare_exchange_n(atomic_addr, &old, desired, 0,
                                             __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
                 break;
@@ -115,7 +141,7 @@ void reg_write(uintptr_t base, const reg_field_desc *field, uint32_t value)
 #else
     /* 方案 A：临界区钩子（兜底） */
     hpec_reg_lock();
-    *addr = reg_field_set(*addr, field, value);
+    *addr = hpec_reg_field_insert(*addr, field, value);
     hpec_reg_unlock();
 #endif
 }

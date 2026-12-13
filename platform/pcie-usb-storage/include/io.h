@@ -44,8 +44,10 @@ typedef struct {
     uint32_t       block_size;
 } storage_info_t;
 
-int storage_get_info(storage_type_t type, storage_info_t *info);
-int storage_read(storage_type_t type, uint64_t offset, void *buf, size_t len);
-int storage_write(storage_type_t type, uint64_t offset, const void *buf, size_t len);
+/* descriptor = 设备几何/能力描述；旧名 get_info 保留兼容别名。 */
+int storage_query_descriptor(storage_type_t type, storage_info_t *descriptor);
+#define storage_get_info(type, info) storage_query_descriptor((type), (info))
+int storage_read(storage_type_t type, uint64_t offset, void *read_buffer, size_t length);
+int storage_write(storage_type_t type, uint64_t offset, const void *write_buffer, size_t length);
 
 #endif /* RK3588_IO_H */

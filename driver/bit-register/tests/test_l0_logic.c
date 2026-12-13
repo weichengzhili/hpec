@@ -18,7 +18,7 @@ static void test_field_extract(void)
         .name        = "TEST_FIELD",
         .desc        = "L0 test field"
     };
-    TEST_ASSERT_EQ(reg_field_get(0x00000AB0u, &f), 0xABu, "extract bit[11:4]");
+    TEST_ASSERT_EQ(hpec_reg_field_extract(0x00000AB0u, &f), 0xABu, "extract bit[11:4]");
 }
 
 static void test_field_set_preserves_others(void)
@@ -32,8 +32,8 @@ static void test_field_set_preserves_others(void)
         .name        = "TEST_FIELD",
         .desc        = "L0 test field"
     };
-    TEST_ASSERT_EQ(reg_field_set(0xFFFFFFFFu, &f, 0x12u), 0xFFFFF12Fu, "set keeps others");
-    TEST_ASSERT_EQ(reg_field_set(0u, &f, 0xFFu), 0x00000FF0u, "set from zero");
+    TEST_ASSERT_EQ(hpec_reg_field_insert(0xFFFFFFFFu, &f, 0x12u), 0xFFFFF12Fu, "set keeps others");
+    TEST_ASSERT_EQ(hpec_reg_field_insert(0u, &f, 0xFFu), 0x00000FF0u, "set from zero");
 }
 
 static void test_field_set_truncates_overwide(void)
@@ -47,7 +47,7 @@ static void test_field_set_truncates_overwide(void)
         .name        = "TEST_FIELD",
         .desc        = "L0 test field"
     };
-    TEST_ASSERT_EQ(reg_field_set(0xFFFFFFFFu, &f, 0x100u), 0xFFFFF00Fu, "truncate 0x100");
+    TEST_ASSERT_EQ(hpec_reg_field_insert(0xFFFFFFFFu, &f, 0x100u), 0xFFFFF00Fu, "truncate 0x100");
 }
 
 static void test_mmio_read_write(void)
@@ -62,10 +62,10 @@ static void test_mmio_read_write(void)
         .desc        = "L0 test field"
     };
     fake_reg[0] = 0x00000AB0u;
-    TEST_ASSERT_EQ(reg_read((uintptr_t)fake_reg, &f), 0xABu, "mmio read");
+    TEST_ASSERT_EQ(hpec_mmio_reg_field_read((uintptr_t)fake_reg, &f), 0xABu, "mmio read");
 
     fake_reg[0] = 0xFFFFFFFFu;
-    reg_write((uintptr_t)fake_reg, &f, 0x12u);
+    hpec_mmio_reg_field_write((uintptr_t)fake_reg, &f, 0x12u);
     TEST_ASSERT_EQ(fake_reg[0], 0xFFFFF12Fu, "mmio rmw write");
 }
 
@@ -81,7 +81,7 @@ static void test_w1c_semantics(void)
         .desc        = "write-1-to-clear"
     };
     fake_reg[1] = 0xFFFFFFFFu;
-    reg_write((uintptr_t)fake_reg, &w1c, 0x1u);
+    hpec_mmio_reg_field_write((uintptr_t)fake_reg, &w1c, 0x1u);
     TEST_ASSERT_EQ(fake_reg[1], 0x4u, "w1c direct write");
 }
 
@@ -97,7 +97,7 @@ static void test_ro_ignored(void)
         .desc        = "read only"
     };
     fake_reg[2] = 0x1u;
-    reg_write((uintptr_t)fake_reg, &ro, 0u);
+    hpec_mmio_reg_field_write((uintptr_t)fake_reg, &ro, 0u);
     TEST_ASSERT_EQ(fake_reg[2], 0x1u, "ro write ignored");
 }
 

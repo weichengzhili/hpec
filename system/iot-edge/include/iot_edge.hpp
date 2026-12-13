@@ -36,7 +36,7 @@ struct iot_edge_system {
     // 功耗管理（见 platform/clock-power）
     struct power {
         int (*set_mode)(int mode);      // 0=全速 1=降频 2=待机
-        int (*get_power)(double *w);
+        int (*read_power)(double *watts);
     } power;
 
     // 设备管理（注册/上报/OTA）

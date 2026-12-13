@@ -15,24 +15,25 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "hpec_status.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-/* ---- 统一状态码：0 成功，负值失败 ---- */
-typedef enum {
-    HPEC_HAL_OK = 0,
-    HPEC_HAL_ERR_INVALID = -1,
-    HPEC_HAL_ERR_NOSYS = -2,
-    HPEC_HAL_ERR_IO = -3,
-    HPEC_HAL_ERR_BUSY = -4,
-    HPEC_HAL_ERR_TIMEOUT = -5,
-    HPEC_HAL_ERR_UNSUPPORTED = -6,
-    HPEC_HAL_ERR_RANGE = -7,
-    HPEC_HAL_ERR_ACCESS = -8,
-    HPEC_HAL_ERR_STATE = -9,
-    HPEC_HAL_ERR_OVERFLOW = -10
-} hpec_hal_status_t;
+/* ---- 统一状态码：统一别名到 hpec_status_t（保持旧符号名） ---- */
+typedef hpec_status_t hpec_hal_status_t;
+#define HPEC_HAL_OK HPEC_OK
+#define HPEC_HAL_ERR_INVALID HPEC_EINVAL
+#define HPEC_HAL_ERR_NOSYS HPEC_ENOSYS
+#define HPEC_HAL_ERR_IO HPEC_EIO
+#define HPEC_HAL_ERR_BUSY HPEC_EBUSY
+#define HPEC_HAL_ERR_TIMEOUT HPEC_ETIMEDOUT
+#define HPEC_HAL_ERR_UNSUPPORTED HPEC_EUNSUP
+#define HPEC_HAL_ERR_RANGE HPEC_ERANGE
+#define HPEC_HAL_ERR_ACCESS HPEC_EACCES
+#define HPEC_HAL_ERR_STATE HPEC_ESTATE
+#define HPEC_HAL_ERR_OVERFLOW HPEC_EOVERFLOW
 
 const char *hpec_hal_strerror(hpec_hal_status_t status);
 

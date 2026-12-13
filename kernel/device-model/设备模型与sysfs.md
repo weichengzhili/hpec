@@ -39,11 +39,27 @@
 | 接口 | 说明 |
 |------|------|
 | `device_t/device_driver_t` | 设备/驱动抽象 |
-| `bus_register()/device_register()/driver_register()` | 注册 |
-| `bus_match_driver()` | 匹配 |
-| `device_attribute_t` | sysfs 属性 |
+| `device_model_init()` | 初始化静态注册表 |
+| `bus_register()/bus_unregister()` | 总线注册 |
+| `device_register()/device_unregister()` | 设备生命周期 |
+| `driver_register()/driver_unregister()` | 驱动生命周期 |
+| `bus_match_driver()` | 返回 `hpec_dev_status_t`，是否匹配经 `*matched` 输出 |
+| `device_attribute_t` | sysfs 属性；`show(dev, buf, len)` 必须遵守 `len` 容量 |
 | `sysfs_create_group/remove_group()` | 属性组 |
+| `sysfs_show/sysfs_store()` | 属性访问 |
 | `uevent_send()` | 热插拔通知 |
+
+### 4.1 实现与平台钩子
+
+- 静态 bus/device/driver 注册表，无动态分配。
+- probe/remove 在锁外执行，注册表锁只保护状态。
+- 驱动注销前必须先注销其绑定设备。
+- 生产平台覆盖：
+
+```text
+hpec_uevent_send
+hpec_device_fatal
+```
 
 ## 5. 关键流程与时序
 设备注册 → 总线匹配驱动 → 调用 driver probe → 驱动初始化 → 暴露 sysfs 属性。

@@ -22,9 +22,14 @@ uint64_t hal_time_us(void);
 void     hal_delay_ms(uint32_t ms);
 void     hal_delay_us(uint32_t us);
 
-void hal_gpio_set(uint32_t pin, bool level);
-bool hal_gpio_get(uint32_t pin);
-void hal_gpio_config(uint32_t pin, uint32_t mode);
+/* 规范名：set/get_level 与 configure_pin 明确操作对象；旧名保留兼容别名。 */
+void hal_gpio_set_level(uint32_t pin, bool level);
+bool hal_gpio_get_level(uint32_t pin);
+void hal_gpio_configure_pin(uint32_t pin, uint32_t mode);
+
+#define hal_gpio_set(pin, level)   hal_gpio_set_level((pin), (level))
+#define hal_gpio_get(pin)          hal_gpio_get_level(pin)
+#define hal_gpio_config(pin, mode) hal_gpio_configure_pin((pin), (mode))
 
 void hal_uart_send(uint32_t port, const uint8_t *data, size_t len);
 size_t hal_uart_recv(uint32_t port, uint8_t *data, size_t len);
